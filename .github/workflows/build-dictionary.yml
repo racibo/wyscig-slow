@@ -1,0 +1,49 @@
+name: Build SJP word list
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 4 1 * *"
+  push:
+    paths:
+      - ".github/workflows/build-dictionary.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download SJP game dictionary
+        run: curl -fL --retry 3 "https://sjp.pl/sl/growy/sjp-20261204.zip" -o /tmp/sjp.zip
+      - name: Filter words usable with seven tiles and compress
+        run: |
+          python - <<'PY'
+          import gzip, re, zipfile, pathlib
+          allowed = re.compile(r"[aąbcćdeęfghijklłmnńoóprsśtuwyzźż]+")
+          with zipfile.ZipFile("/tmp/sjp.zip") as archive:
+              name = next(n for n in archive.namelist() if n.endswith("slowa.txt"))
+              source = archive.read(name).decode("utf-8").splitlines()
+          words = sorted({w.strip().lower() for w in source
+                          if 2 <= len(w.strip()) <= 7 and allowed.fullmatch(w.strip())})
+          if len(words) < 100000:
+              raise SystemExit(f"Dictionary unexpectedly small: {len(words)}")
+          output = pathlib.Path("public/sjp-words.txt.gz")
+          output.parent.mkdir(parents=True, exist_ok=True)
+          output.write_bytes(gzip.compress(("\\n".join(words) + "\\n").encode("utf-8"), compresslevel=9, mtime=0))
+          print(f"Saved {len(words)} playable forms ({output.stat().st_size} bytes compressed)")
+          PY
+      - name: Commit dictionary if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/sjp-words.txt.gz
+          if ! git diff --cached --quiet; then
+            git commit -m "Add compressed SJP word list"
+            git push
+          fi
