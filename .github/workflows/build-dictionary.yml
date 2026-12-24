@@ -33,8 +33,7 @@ jobs:
                           if 2 <= len(w.strip()) <= 7 and allowed.fullmatch(w.strip())})
           if len(words) < 100000:
               raise SystemExit(f"Dictionary unexpectedly small: {len(words)}")
-          output = pathlib.Path("public/sjp-words.txt.gz")
-          output.parent.mkdir(parents=True, exist_ok=True)
+          output = pathlib.Path("sjp-words.txt.gz")
           output.write_bytes(gzip.compress(("\\n".join(words) + "\\n").encode("utf-8"), compresslevel=9, mtime=0))
           print(f"Saved {len(words)} playable forms ({output.stat().st_size} bytes compressed)")
           PY
@@ -42,7 +41,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/sjp-words.txt.gz
+          git add sjp-words.txt.gz
           if ! git diff --cached --quiet; then
             git commit -m "Add compressed SJP word list"
             git push
