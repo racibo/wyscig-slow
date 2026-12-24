@@ -34,7 +34,7 @@ jobs:
           if len(words) < 100000:
               raise SystemExit(f"Dictionary unexpectedly small: {len(words)}")
           output = pathlib.Path("sjp-words.txt.gz")
-          output.write_bytes(gzip.compress(("\\n".join(words) + "\\n").encode("utf-8"), compresslevel=9, mtime=0))
+          output.write_bytes(gzip.compress((chr(10).join(words) + chr(10)).encode("utf-8"), compresslevel=9, mtime=0))
           print(f"Saved {len(words)} playable forms ({output.stat().st_size} bytes compressed)")
           PY
       - name: Commit dictionary if changed
