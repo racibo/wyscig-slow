@@ -1,0 +1,19 @@
+{
+  "name": "Wyścig słów",
+  "short_name": "Wyścig słów",
+  "description": "Układaj słowa. Zbieraj punkty. Ścigaj lidera.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#141b24",
+  "theme_color": "#0876dc",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
