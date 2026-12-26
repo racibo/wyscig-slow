@@ -13,3 +13,7 @@ Wybierz plik TXT UTF-8 z listą słów SJP.PL: https://sjp.pl/sl/growy/ . Sprawd
 
 ## Ograniczenia
 Brak multiplayer online, serwera i synchronizacji. Tryb próbny ma bardzo mały słownik. Brak automatycznego wczytywania słownika. Nie używać wyników trybu próbnego jako pełnej walidacji językowej.
+
+
+## Adres strony
+https://slowa.racibo.pl
