@@ -123,8 +123,7 @@ function gameReport(g=game){
   lines.push('Punkty w rundzie: '+total.map(x=>x.name+' '+x.points).join(' | '),'');
  });
  lines.push('=== KLASYFIKACJA KOŃCOWA ===',...g.names.map((n,i)=>({name:n,points:g.history.reduce((s,r)=>s+(r.answers?.[i]?.points||0),0)})).sort((a,b)=>b.points-a.points).map((x,i)=>(i+1)+'. '+x.name+' — '+x.points+' pkt'));
- return lines.join('
-');
+ return lines.join('\n');
 }
 function downloadGame(){
  if(!game)return;
