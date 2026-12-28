@@ -1,4 +1,4 @@
-const CACHE='wyscig-shell-v12';
+const CACHE='wyscig-shell-v13';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon.svg'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting()));
@@ -11,6 +11,13 @@ self.addEventListener('fetch',event=>{
   if(request.method!=='GET'||new URL(request.url).origin!==location.origin)return;
   event.respondWith((async()=>{
     const cached=await caches.match(request);
+    if(request.mode==='navigate'||request.destination==='document'){
+      try{
+        const response=await fetch(request);
+        if(response.ok){const cache=await caches.open(CACHE);await cache.put('./index.html',response.clone());}
+        return response;
+      }catch(error){if(cached)return cached;return caches.match('./index.html');}
+    }
     if(cached)return cached;
     try{
       const response=await fetch(request);
